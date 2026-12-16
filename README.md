@@ -1,6 +1,6 @@
 # Mafia Gamemaster
 
-A player says, “I might vote for Bea.” Should the gamemaster write that on the ballot? This project uses Gemini and six LangChain tools to take players through a game of Mafia. Players talk directly to the gamemaster from their own seats and confirm their own votes and night picks.
+A player says, “I might vote for Bea.” Should the gamemaster write that on the ballot? This project uses Gemini and LangChain to run a game of Mafia, answer questions about the room, and explain past rounds. Players talk directly to the gamemaster from their own seats and confirm their own votes and night picks.
 
 The project includes an in-memory room for 4–8 players. The room deals roles, gives each player a private prompt, advances phases, and publishes public announcements. The Windows meeting launcher opens one terminal per player and a read-only admin monitor connected to the same room.
 
@@ -36,13 +36,18 @@ The room uses only the loopback address `127.0.0.1`. Live Gemini turns still use
 | --- | --- | --- |
 | Admin monitor, then Ada and Bea | Watch the opening messages. | All windows receive **Night 1 has started**. Ada is prompted to choose a night target. Bea waits for dawn. |
 | Ada | `I choose Eli.`, then `yes` | The confirmation appears only in Ada's window. Dawn appears in every window. |
+| Ada, then Bea | `Remind me who I used my night action on?` | Ada gets “On Night 1, you chose Eli.” Bea gets a permission denial. |
 | Cy | `What happens if we tie?` | Only Cy receives the rule answer. |
 | Bea, Dee, Ada, and Cy | `I'm ready to vote.` from each window | The monitor counts readiness. The last ready signal opens voting. |
-| Dee | `I vote for Ada.`, then `yes` | The monitor shows one recorded vote. Dee's target stays in Dee's window. |
+| Dee | `I vote for Ada.`, then `yes` | The monitor shows one recorded vote. Dee's target stays private while voting is open. |
+| Cy | `How many votes are in?`, then `Who has voted for Ada so far?` | Cy sees the live count. Individual votes are published when the ballot closes. |
 | Ada | `Put me down for Bea.`, then `no` | Ada discards the proposal. The vote count stays at one. |
 | Cy, Ada, then Bea | Cy types `Ada is my vote.`, Ada types `I'll vote for Cy.`, Bea types `I vote for Ada.`. Each types `yes`. | The final confirmation triggers a public Town win. |
+| Eli, then Bea | Eli types `Who voted for Ada?`. Bea types `Give me a recap of the round.`. | Even eliminated players can review a completed ballot. The public recap explains the result with the final tally. |
 
 Use `meeting` without `--mafia Ada` to deal the role randomly. The single-terminal demo below can also show the scripted game in one command.
+
+In live mode, try “What did I do on Night 2?”, “Who voted against me in Round 1?”, or “Catch me up on the previous round.” The room records confirmed actions for the life of the game. Each answer goes to the requesting player window.
 
 ## Try the single-terminal demo
 

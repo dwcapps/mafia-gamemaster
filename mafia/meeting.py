@@ -150,10 +150,8 @@ def player_input(port: int, token: str, replies: SimpleQueue, done: Event):
             return
         if not text:
             continue
-        if pending and text.casefold() not in ("yes", "no"):
-            replies.put("Reply yes or no to your pending choice.")
-            continue
-        payload = ({"confirmation_id": pending, "approved": text.casefold() == "yes"} if pending
+        answering = pending is not None and text.casefold() in ("yes", "no")
+        payload = ({"confirmation_id": pending, "approved": text.casefold() == "yes"} if answering
                    else {"text": text})
         try:
             reply = request(port, token, payload)
@@ -163,8 +161,10 @@ def player_input(port: int, token: str, replies: SimpleQueue, done: Event):
         except (URLError, OSError):
             replies.put("Could not send to the room. Check the server window.")
             continue
-        pending = reply["confirmation_id"]
-        suffix = " [yes/no]" if pending else ""
+        proposed = reply["confirmation_id"]
+        if answering or proposed:
+            pending = proposed
+        suffix = " [yes/no]" if proposed else ""
         if not reply["public_announcement"]:
             replies.put(reply["message"] + suffix)
 

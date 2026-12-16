@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 from secrets import token_urlsafe
 from threading import Lock
+from typing import Callable
 
 from .agent import turn
 from .game import Game, Move, Result
@@ -62,7 +63,7 @@ class Room:
             return {
                 "table": self._game.public_view(),
                 "events": list(self._game.events),
-                "progress": {"ready": len(self._game.ready), "votes": len(self._game.votes)},
+                "progress": self._game.progress,
                 "private": self._private_view(self._seat(token)) if token is not None else None,
             }
 
@@ -72,7 +73,8 @@ class Room:
             seat = self._seat(token)
             stage = self._stage
             context = {"seat": seat, "table": self._game.public_view(),
-                       "available_move": self._game.available_move(seat), "prompt": self._game.prompt(seat)}
+                       "available_move": self._game.available_move(seat), "prompt": self._game.prompt(seat),
+                       "progress": self._game.progress}
 
         def propose(action: str, target: str) -> Result:
             with self._lock:
@@ -87,7 +89,11 @@ class Room:
                 self._pending[seat] = pending
                 return Result("pending", move.prompt(), pending.id)
 
-        return turn(context, request, propose, model=self._model, replay=replay)
+        def read_game(query: Callable[[Game], Result]) -> Result:
+            with self._lock:
+                return query(self._game)
+
+        return turn(context, request, propose, read_game, model=self._model, replay=replay)
 
     def confirm(self, token: str, confirmation_id: str, approved: bool) -> Result:
         with self._lock:

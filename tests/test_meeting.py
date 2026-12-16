@@ -35,6 +35,20 @@ class MeetingTests(unittest.TestCase):
 
         for seat, text, _, _, approved in DEMO_TURNS:
             reply = request(port, players[seat], {"text": text})
+            if text == "Remind me who I used my night action on?":
+                expected = ("On Night 1, you chose Eli." if seat == "Ada"
+                            else "Private night choices are available only to the Mafia seat.")
+                self.assertEqual(reply["message"], expected)
+                self.assertFalse(reply["public_announcement"])
+            if text == "How many votes are in?":
+                self.assertIn("1 of 4 ballots are in.", reply["message"])
+            if text == "Who has voted for Ada so far?":
+                self.assertIn("no published votes", reply["message"])
+                self.assertNotIn("Dee voted", reply["message"])
+            if text == "Who voted for Ada?":
+                self.assertEqual(reply["message"], "Round 1 ballot. Bea voted for Ada. Cy voted for Ada. Dee voted for Ada.")
+            if text == "Give me a recap of the round.":
+                self.assertIn("Town wins. Final tally was Ada 3, Cy 1.", reply["message"])
             if reply["confirmation_id"]:
                 choice = {"confirmation_id": reply["confirmation_id"], "approved": approved}
                 if text == "I choose Eli.":
