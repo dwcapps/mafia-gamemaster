@@ -1,0 +1,4 @@
+langchain-core==1.7.7
+langchain-google-genai==4.4.3
+langsmith==0.14.17
+python-dotenv==1.2.4

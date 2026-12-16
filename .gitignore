@@ -1,0 +1,15 @@
+# Credentials and Python environment
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.py[cod]
+
+# Course materials, private deliverables, and generated evaluation reports
+/AI_Agent_Final_Course_Competencies_Blank.xlsx
+/Course Syllabus.txt
+/COURSE_EVIDENCE.md
+/FinalLetter.docx
+/evidence/
+~$*
